@@ -14,6 +14,22 @@ if ($conn->connect_error) {
 $conn->query("CREATE DATABASE IF NOT EXISTS $dbname");
 $conn->select_db($dbname);
 
+// Tambah kolom link_url di tabel artikel jika belum ada (upgrade)
+$conn->query("CREATE TABLE IF NOT EXISTS artikel (
+    id         INT AUTO_INCREMENT PRIMARY KEY,
+    judul      VARCHAR(255) NOT NULL,
+    konten     TEXT NOT NULL,
+    kategori   VARCHAR(100) NOT NULL,
+    gambar     VARCHAR(255),
+    link_url   VARCHAR(500),
+    tanggal    DATE NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+)");
+$check_link = $conn->query("SHOW COLUMNS FROM artikel LIKE 'link_url'");
+if ($check_link && $check_link->num_rows === 0) {
+    $conn->query("ALTER TABLE artikel ADD COLUMN link_url VARCHAR(500) AFTER gambar");
+}
+
 // Tabel users — tambah kolom role
 $conn->query("CREATE TABLE IF NOT EXISTS users (
     id         INT(11) AUTO_INCREMENT PRIMARY KEY,

@@ -12,6 +12,12 @@ if ($query->num_rows == 0) {
     exit;
 }
 $artikel = $query->fetch_assoc();
+
+// Jika artikel punya link sumber, redirect langsung ke sana
+if (!empty($artikel['link_url'])) {
+    header("Location: " . $artikel['link_url']);
+    exit;
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">

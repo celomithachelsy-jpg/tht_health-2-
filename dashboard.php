@@ -39,15 +39,7 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
 //     FOREIGN KEY (dokter_id) REFERENCES dokter(id) ON DELETE CASCADE
 // )");
 
-$conn->query("CREATE TABLE IF NOT EXISTS artikel (
-    id         INT AUTO_INCREMENT PRIMARY KEY,
-    judul      VARCHAR(255) NOT NULL,
-    konten     TEXT NOT NULL,
-    kategori   VARCHAR(100) NOT NULL,
-    gambar     VARCHAR(255),
-    tanggal    DATE NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-)");
+// Tabel artikel sudah dibuat & di-migrate di config/config.php
 
 // Halaman aktif (menu navigasi)
 $page = isset($_GET['page']) ? $_GET['page'] : 'dashboard';
@@ -109,9 +101,23 @@ if ($page === 'artikel') {
         $konten   = $conn->real_escape_string($_POST['konten']);
         $kategori = $conn->real_escape_string($_POST['kategori']);
         $gambar   = $conn->real_escape_string($_POST['gambar']);
+        $link_url = $conn->real_escape_string($_POST['link_url'] ?? '');
         $tanggal  = $conn->real_escape_string($_POST['tanggal']);
-        $conn->query("INSERT INTO artikel (judul, konten, kategori, gambar, tanggal) VALUES ('$judul','$konten','$kategori','$gambar','$tanggal')");
+        $conn->query("INSERT INTO artikel (judul, konten, kategori, gambar, link_url, tanggal) VALUES ('$judul','$konten','$kategori','$gambar','$link_url','$tanggal')");
         header("Location: dashboard.php?page=artikel&msg=tambah");
+        exit;
+    }
+
+    if (isset($_POST['aksi']) && $_POST['aksi'] === 'edit_artikel') {
+        $id       = (int)$_POST['id'];
+        $judul    = $conn->real_escape_string($_POST['judul']);
+        $konten   = $conn->real_escape_string($_POST['konten']);
+        $kategori = $conn->real_escape_string($_POST['kategori']);
+        $gambar   = $conn->real_escape_string($_POST['gambar']);
+        $link_url = $conn->real_escape_string($_POST['link_url'] ?? '');
+        $tanggal  = $conn->real_escape_string($_POST['tanggal']);
+        $conn->query("UPDATE artikel SET judul='$judul', konten='$konten', kategori='$kategori', gambar='$gambar', link_url='$link_url', tanggal='$tanggal' WHERE id=$id");
+        header("Location: dashboard.php?page=artikel&msg=edit");
         exit;
     }
 
@@ -539,7 +545,10 @@ $list_artikel  = $conn->query("SELECT * FROM artikel ORDER BY tanggal DESC");
         <?php if (isset($_GET['msg'])): ?>
             <div class="alert" style="margin-bottom:20px;padding:12px;background:#d1fae5;color:#10b981;border-radius:10px;border:1px solid #a7f3d0;">
                 <i class="fa-solid fa-circle-check"></i>
-                <?= $_GET['msg'] === 'tambah' ? 'Artikel berhasil ditambahkan.' : 'Artikel berhasil dihapus.' ?>
+                <?php
+                    $msgs = ['tambah' => 'Artikel berhasil ditambahkan.', 'hapus' => 'Artikel berhasil dihapus.', 'edit' => 'Artikel berhasil diperbarui.'];
+                    echo $msgs[$_GET['msg']] ?? '';
+                ?>
             </div>
         <?php endif; ?>
 
@@ -571,6 +580,14 @@ $list_artikel  = $conn->query("SELECT * FROM artikel ORDER BY tanggal DESC");
                     <small style="color:#94a3b8;font-size:.8rem;">Contoh: assets/images/telinga.png atau URL lengkap</small>
                 </div>
                 <div>
+                    <label style="display:block;font-size:.85rem;color:#64748b;margin-bottom:4px;">
+                        <i class="fa-solid fa-link"></i> Link Artikel Sumber <span style="color:#94a3b8;">(opsional)</span>
+                    </label>
+                    <input type="url" name="link_url" placeholder="https://contoh.com/artikel-lengkap"
+                        style="width:100%;padding:10px 14px;border:2px solid #e2e8f0;border-radius:10px;font-family:Poppins,sans-serif;font-size:.9rem;">
+                    <small style="color:#94a3b8;font-size:.8rem;">Jika diisi, pembaca akan diarahkan ke link ini ketika membuka artikel.</small>
+                </div>
+                <div>
                     <label style="display:block;font-size:.85rem;color:#64748b;margin-bottom:4px;">Tanggal Publikasi</label>
                     <input type="date" name="tanggal" required value="<?= date('Y-m-d') ?>"
                         style="padding:10px 14px;border:2px solid #e2e8f0;border-radius:10px;font-family:Poppins,sans-serif;font-size:.9rem;">
@@ -598,6 +615,7 @@ $list_artikel  = $conn->query("SELECT * FROM artikel ORDER BY tanggal DESC");
                             <th>Judul</th>
                             <th>Kategori</th>
                             <th>Tanggal</th>
+                            <th>Link Sumber</th>
                             <th>Aksi</th>
                         </tr>
                     </thead>
@@ -611,12 +629,30 @@ $list_artikel  = $conn->query("SELECT * FROM artikel ORDER BY tanggal DESC");
                             <td><?= htmlspecialchars($row['judul']) ?></td>
                             <td><span style="padding:4px 10px;background:#e0f2fe;color:#0284c7;border-radius:15px;font-size:.8rem;"><?= htmlspecialchars($row['kategori']) ?></span></td>
                             <td><?= date('d M Y', strtotime($row['tanggal'])) ?></td>
+                            <td>
+                                <?php if (!empty($row['link_url'])): ?>
+                                    <a href="<?= htmlspecialchars($row['link_url']) ?>" target="_blank"
+                                       style="color:#0284c7;font-size:.82rem;word-break:break-all;">
+                                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                        <?= htmlspecialchars(parse_url($row['link_url'], PHP_URL_HOST) ?: $row['link_url']) ?>
+                                    </a>
+                                <?php else: ?>
+                                    <span style="color:#cbd5e1;font-size:.82rem;">—</span>
+                                <?php endif; ?>
+                            </td>
                             <td style="display:flex;gap:6px;">
                                 <a href="artikel.php?id=<?= $row['id'] ?>" target="_blank"
                                    class="btn-icon btn-view"
                                    title="Lihat Artikel">
                                     <i class="fa-solid fa-eye"></i>
                                 </a>
+                                <button type="button"
+                                   class="btn-icon"
+                                   title="Edit Artikel"
+                                   onclick="bukaModalEdit(<?= htmlspecialchars(json_encode($row)) ?>)"
+                                   style="background:#f0fdf4;color:#16a34a;border:none;cursor:pointer;padding:6px 10px;border-radius:8px;font-size:.85rem;">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
                                 <a href="dashboard.php?page=artikel&hapus_artikel=<?= $row['id'] ?>"
                                    class="btn-icon btn-delete"
                                    onclick="return confirm('Hapus artikel ini?')"
@@ -627,7 +663,7 @@ $list_artikel  = $conn->query("SELECT * FROM artikel ORDER BY tanggal DESC");
                         </tr>
                     <?php endwhile; ?>
                     <?php if ($total_artikel == 0): ?>
-                        <tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:30px;">Belum ada artikel.</td></tr>
+                        <tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:30px;">Belum ada artikel.</td></tr>
                     <?php endif; ?>
                     </tbody>
                 </table>
@@ -638,6 +674,95 @@ $list_artikel  = $conn->query("SELECT * FROM artikel ORDER BY tanggal DESC");
 
     </main><!-- /main-content -->
 </div><!-- /dashboard-container -->
+
+<!-- ====== MODAL EDIT ARTIKEL ====== -->
+<div id="modalEdit" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);align-items:center;justify-content:center;">
+    <div style="background:#fff;border-radius:18px;padding:32px;width:90%;max-width:680px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25);position:relative;">
+        <button onclick="tutupModalEdit()" style="position:absolute;top:16px;right:20px;background:none;border:none;font-size:1.4rem;color:#94a3b8;cursor:pointer;">&times;</button>
+        <h3 style="margin-bottom:20px;color:#0284c7;"><i class="fa-solid fa-pen"></i> Edit Artikel</h3>
+        <form method="POST" style="display:flex;flex-direction:column;gap:14px;">
+            <input type="hidden" name="aksi" value="edit_artikel">
+            <input type="hidden" name="id" id="edit_id">
+            <div>
+                <label style="display:block;font-size:.85rem;color:#64748b;margin-bottom:4px;">Judul Artikel</label>
+                <input type="text" name="judul" id="edit_judul" required
+                    style="width:100%;padding:10px 14px;border:2px solid #e2e8f0;border-radius:10px;font-family:Poppins,sans-serif;font-size:.9rem;box-sizing:border-box;">
+            </div>
+            <div>
+                <label style="display:block;font-size:.85rem;color:#64748b;margin-bottom:4px;">Kategori</label>
+                <select name="kategori" id="edit_kategori" required
+                    style="width:100%;padding:10px 14px;border:2px solid #e2e8f0;border-radius:10px;font-family:Poppins,sans-serif;font-size:.9rem;">
+                    <option value="Kesehatan THT">Kesehatan THT</option>
+                    <option value="Tips Kesehatan">Tips Kesehatan</option>
+                    <option value="Informasi Umum">Informasi Umum</option>
+                    <option value="Berita Terkini">Berita Terkini</option>
+                </select>
+            </div>
+            <div>
+                <label style="display:block;font-size:.85rem;color:#64748b;margin-bottom:4px;">URL Gambar</label>
+                <input type="text" name="gambar" id="edit_gambar"
+                    style="width:100%;padding:10px 14px;border:2px solid #e2e8f0;border-radius:10px;font-family:Poppins,sans-serif;font-size:.9rem;box-sizing:border-box;">
+            </div>
+            <div>
+                <label style="display:block;font-size:.85rem;color:#64748b;margin-bottom:4px;">
+                    <i class="fa-solid fa-link"></i> Link Artikel Sumber <span style="color:#94a3b8;">(opsional)</span>
+                </label>
+                <input type="url" name="link_url" id="edit_link_url" placeholder="https://contoh.com/artikel-lengkap"
+                    style="width:100%;padding:10px 14px;border:2px solid #e2e8f0;border-radius:10px;font-family:Poppins,sans-serif;font-size:.9rem;box-sizing:border-box;">
+            </div>
+            <div>
+                <label style="display:block;font-size:.85rem;color:#64748b;margin-bottom:4px;">Tanggal Publikasi</label>
+                <input type="date" name="tanggal" id="edit_tanggal" required
+                    style="padding:10px 14px;border:2px solid #e2e8f0;border-radius:10px;font-family:Poppins,sans-serif;font-size:.9rem;">
+            </div>
+            <div>
+                <label style="display:block;font-size:.85rem;color:#64748b;margin-bottom:4px;">Konten Artikel</label>
+                <textarea name="konten" id="edit_konten" rows="7" required
+                    style="width:100%;padding:10px 14px;border:2px solid #e2e8f0;border-radius:10px;font-family:Poppins,sans-serif;font-size:.9rem;resize:vertical;box-sizing:border-box;"></textarea>
+            </div>
+            <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:4px;">
+                <button type="button" onclick="tutupModalEdit()"
+                    style="padding:10px 22px;border:2px solid #e2e8f0;border-radius:10px;background:#fff;color:#64748b;font-family:Poppins,sans-serif;cursor:pointer;">
+                    Batal
+                </button>
+                <button type="submit"
+                    style="padding:10px 22px;border:none;border-radius:10px;background:#0284c7;color:#fff;font-family:Poppins,sans-serif;font-weight:600;cursor:pointer;">
+                    <i class="fa-solid fa-save"></i> Simpan Perubahan
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function bukaModalEdit(data) {
+    document.getElementById('edit_id').value       = data.id;
+    document.getElementById('edit_judul').value    = data.judul;
+    document.getElementById('edit_konten').value   = data.konten;
+    document.getElementById('edit_gambar').value   = data.gambar   || '';
+    document.getElementById('edit_link_url').value = data.link_url || '';
+    document.getElementById('edit_tanggal').value  = data.tanggal;
+
+    const sel = document.getElementById('edit_kategori');
+    for (let opt of sel.options) {
+        opt.selected = (opt.value === data.kategori);
+    }
+
+    const modal = document.getElementById('modalEdit');
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}
+
+function tutupModalEdit() {
+    document.getElementById('modalEdit').style.display = 'none';
+    document.body.style.overflow = '';
+}
+
+// Klik area gelap di luar modal → tutup
+document.getElementById('modalEdit').addEventListener('click', function(e) {
+    if (e.target === this) tutupModalEdit();
+});
+</script>
 
 </body>
 </html>
