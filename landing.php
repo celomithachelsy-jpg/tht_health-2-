@@ -319,11 +319,11 @@ session_start();
                         </div>
                     </a>
 
-                    <a href="https://wa.me/6281234567890?text=Halo%20THT%20Health" target="_blank" rel="noopener noreferrer" class="contact-method-card">
-                        <div class="contact-method-icon" style="background:#d1fae5;">📱</div>
+                    <a href="https://polije.ac.id/" target="_blank" rel="noopener noreferrer" class="contact-method-card">
+                        <div class="contact-method-icon" style="background:#d1fae5;">🏢</div>
                         <div class="contact-method-info">
-                            <strong>WhatsApp</strong>
-                            <span>+62 812-3456-7890</span>
+                            <strong>Asal Institusi</strong>
+                            <span>Politeknik Negeri Jember</span>
                         </div>
                     </a>
 
