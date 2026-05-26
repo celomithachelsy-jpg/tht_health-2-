@@ -33,7 +33,7 @@ session_start();
     <ul>
         <li><a href="#home">Beranda</a></li>
         <li><a href="#informasi">Informasi</a></li>
-        <li><a href="#berita">Berita</a></li>
+        <li><a href="#berita">Artikel</a></li>
         <li><a href="#about">Tim Kami</a></li>
         <li><a href="#contact">Kontak</a></li>
     </ul>
@@ -152,7 +152,7 @@ session_start();
 
     <!-- BERITA -->
     <section id="berita">
-        <h2>Berita Kesehatan</h2>
+        <h2>Artikel Kesehatan</h2>
         <p class="section-subtitle">Artikel & tips terkini seputar kesehatan THT</p>
 
         <?php
@@ -307,7 +307,7 @@ session_start();
                     <div class="contact-icon-large">💬</div>
                     <h3>Mari Terhubung!</h3>
                     <p>THT Health hadir sebagai media edukasi dan informasi kesehatan Telinga, Hidung, dan Tenggorokan (THT).
-Kami terbuka untuk pertanyaan, konsultasi informasi, serta kerja sama dalam kegiatan edukasi dan promosi kesehatan.</p>
+                        Kami terbuka untuk pertanyaan, konsultasi informasi, serta kerja sama dalam kegiatan edukasi dan promosi kesehatan.</p>
                 </div>
 
                 <div class="contact-methods">
